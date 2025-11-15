@@ -82,20 +82,8 @@ def _estimate_uc_error_interval_signed(
     sorted_B_terms = B_terms[sorted_indices]
     sorted_v_u_values = v_u_values[sorted_indices]
 
-    # ---------------------------------------------------------------------
-    # Original O(n^2) all-interval scan (kept for reference):
-    # prefix_sum_B = jnp.concatenate([jnp.array([0.0]), jnp.cumsum(sorted_B_terms)])
-    # idx_i, idx_j = jnp.triu_indices(n_samples)
-    # sum_B_in_intervals = prefix_sum_B[idx_j + 1] - prefix_sum_B[idx_i]
-    # argmax_idx_flat = jnp.argmax(jnp.abs(sum_B_in_intervals))
-    # error_abs = jnp.abs(sum_B_in_intervals[argmax_idx_flat]) / n_samples
-    # signed_expectation = sum_B_in_intervals[argmax_idx_flat] / n_samples
-    # worst_interval_v_u_min = sorted_v_u_values[idx_i[argmax_idx_flat]]
-    # worst_interval_v_u_max = sorted_v_u_values[idx_j[argmax_idx_flat]]
-    # return error_abs, signed_expectation, worst_interval_v_u_min, worst_interval_v_u_max
-    # ---------------------------------------------------------------------
 
-    # Replacement: O(n log n) + O(n) using Kadane over sorted B terms
+    # O(n log n) + O(n) using Kadane over sorted B terms
     # to find the max absolute contiguous sum in s-order (v_u space).
     dtype = sorted_B_terms.dtype
     n = sorted_B_terms.shape[0]
